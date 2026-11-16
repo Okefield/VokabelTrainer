@@ -16,10 +16,9 @@ public class LernSession {
 	}
 	
 	public Karte naechsteKarte() {
-		
-		aktuelleKarte = VokabeltrainerDB.getZufaelligeKarte(lernkartei.getNummer(), aktuellesFach);
-		return aktuelleKarte;
-		
+	    aktuelleKarte = VokabeltrainerDB.getZufaelligeKarte(lernkartei.getNummer(), aktuellesFach);
+	    System.out.println("Lese nächste Karte für Kartei " + lernkartei.getNummer() + ", Fach " + aktuellesFach + " -> Ergebnis: " + aktuelleKarte);
+	    return aktuelleKarte;
 	}
 	
 	public boolean antwortPruefen(String eingabe, boolean richtung, boolean grossKlein) {

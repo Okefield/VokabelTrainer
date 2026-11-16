@@ -407,42 +407,48 @@ public class VokabeltrainerDB
 	 * @return null falls das Fach und/oder Lernkartei nicht existiert oder
 	 * wenn es keine Karte in diesem Fach gibt oder wenn ein Datenbankfehler auftritt
 	 */
-	public static Karte getZufaelligeKarte(int nummerLernkartei, int nummerFach) {
-	  Karte ret = null;
-		Connection con = null;
-		Statement stmt = null;
-		ResultSet rs = null;
-		try {
-			con = getConnection();
-			stmt = con.createStatement();
-			String sql =
-				 "SELECT k.knummer, k.kworteins, k.kwortzwei, l.lrichtung, l.lgrosskleinschreibung " +
-				 "  FROM karten k, faecher f, lernkarteien l " +
-				 "  WHERE k.fnummer = f.fnummer " +
-				 "    AND l.lnummer = f.lnummer " +
-				 "    AND f.fnummer = " + nummerFach + " " +
-				 "    AND f.lnummer = " + nummerLernkartei + " " +
-				 "  ORDER BY RAND() " +
-				 "  LIMIT 1;";
-			rs = stmt.executeQuery(sql);
-			if (rs.next()) {
-			  int nummer = rs.getInt("knummer");
-			  String wortEins = rs.getString("kworteins");
-				String wortZwei = rs.getString("kwortzwei");
-				boolean richtung = rs.getBoolean("lrichtung");
-				boolean grossKleinschreibung = rs.getBoolean("lgrosskleinschreibung");
-				ret = new Karte(nummer, wortEins, wortZwei, richtung, grossKleinschreibung);
-				con.commit();
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-			ret = null;
-		} finally {
-			try { rs.close(); } catch (Exception e) { ; }
-			try { stmt.close(); } catch (Exception e) { ; }
-			try { con.close(); } catch (Exception e) { ; }
-		}
-		return ret;
+  public static Karte getZufaelligeKarte(int nummerLernkartei, int nummerFach) {
+	    Karte ret = null;
+	    Connection con = null;
+	    Statement stmt = null;
+	    ResultSet rs = null;
+	    try {
+	        con = getConnection();
+	        stmt = con.createStatement();
+	        
+	        // Wir suchen alle Fächer der Kartei sortiert aufsteigend nach ihrer ID
+	        // und nehmen das n-te Fach (offset = nummerFach - 1)
+	        int offset = Math.max(0, nummerFach - 1);
+	        
+	        String sql =
+	            "SELECT k.knummer, k.kworteins, k.kwortzwei, l.lrichtung, l.lgrosskleinschreibung " +
+	            "  FROM karten k " +
+	            "  JOIN faecher f ON k.fnummer = f.fnummer " +
+	            "  JOIN lernkarteien l ON l.lnummer = f.lnummer " +
+	            "  WHERE f.lnummer = " + nummerLernkartei + " " +
+	            "    AND f.fnummer IN (SELECT fnummer FROM faecher WHERE lnummer = " + nummerLernkartei + " ORDER BY fnummer ASC LIMIT 1 OFFSET " + offset + ") " +
+	            "  ORDER BY RAND() " +
+	            "  LIMIT 1;";
+	            
+	        rs = stmt.executeQuery(sql);
+	        if (rs.next()) {
+	            int nummer = rs.getInt("knummer");
+	            String wortEins = rs.getString("kworteins");
+	            String wortZwei = rs.getString("kwortzwei");
+	            boolean richtung = rs.getBoolean("lrichtung");
+	            boolean grossKleinschreibung = rs.getBoolean("lgrosskleinschreibung");
+	            ret = new Karte(nummer, wortEins, wortZwei, richtung, grossKleinschreibung);
+	            con.commit();
+	        }
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        ret = null;
+	    } finally {
+	        try { if (rs != null) rs.close(); } catch (Exception e) { }
+	        try { if (stmt != null) stmt.close(); } catch (Exception e) { }
+	        try { if (con != null) con.close(); } catch (Exception e) { }
+	    }
+	    return ret;
 	}
 	
 	/**

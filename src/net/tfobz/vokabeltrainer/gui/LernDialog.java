@@ -97,8 +97,25 @@ public class LernDialog extends JPanel {
 				
 			}
 		};
-        rbRichtungEinsZwei.addActionListener(wechselListener);
-        rbRichtungZweiEins.addActionListener(wechselListener);
+		boolean richtungEinsZwei = gewaehlt != null ? gewaehlt.getRichtung() : true;
+
+		rbRichtungEinsZwei = new JRadioButton(
+		    (gewaehlt != null ? gewaehlt.getWortEinsBeschreibung() : "Wort 1") + " → " + 
+		    (gewaehlt != null ? gewaehlt.getWortZweiBeschreibung() : "Wort 2"), 
+		    richtungEinsZwei
+		);
+		rbRichtungEinsZwei.setBackground(BG_WINDOW);
+		rbRichtungEinsZwei.setFocusPainted(false);
+		rbRichtungEinsZwei.setBounds(30, 45, 130, 25);
+
+		rbRichtungZweiEins = new JRadioButton(
+		    (gewaehlt != null ? gewaehlt.getWortZweiBeschreibung() : "Wort 2") + " → " + 
+		    (gewaehlt != null ? gewaehlt.getWortEinsBeschreibung() : "Wort 1"), 
+		    !richtungEinsZwei
+		);
+		rbRichtungZweiEins.setBackground(BG_WINDOW);
+		rbRichtungZweiEins.setFocusPainted(false);
+		rbRichtungZweiEins.setBounds(165, 45, 130, 25);
 
         add(rbRichtungEinsZwei);
         add(rbRichtungZweiEins);
